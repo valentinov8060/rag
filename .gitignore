@@ -1,0 +1,29 @@
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment variables & local secrets
+.env
+.env.*
+!.env.example
+
+# Raw / processed documents & chunks
+*.pdf
+*.txt
+*.jsonl
+sample_data/
+
+# Local vector store / data directories (if added later)
+data/
+qdrant_storage/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db

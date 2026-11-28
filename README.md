@@ -1,6 +1,6 @@
-# Local RAG
+# RAG
 
-A lightweight local Retrieval-Augmented Generation (RAG) project setup for processing and ingesting documents.
+A lightweight Retrieval-Augmented Generation (RAG) project setup for processing and ingesting documents.
 
 ## Purpose
 
@@ -29,7 +29,7 @@ python -m venv venv
   ```
 - **macOS / Linux / Git Bash**:
   ```bash
-  source venv/bin/activate
+  source venv/Scripts/activate
   ```
 
 ### 3. Install Dependencies
@@ -42,10 +42,10 @@ pip install -r requirements.txt
 
 ## Usage
 
-To extract and normalize text from a PDF file, run the `ingest.py` script:
+To extract and normalize text from a PDF file, run the `main.py` script:
 
 ```bash
-python ingest.py path/to/document.pdf
+python main.py path/to/document.pdf
 ```
 
 ### Options
