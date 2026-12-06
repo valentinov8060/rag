@@ -1,69 +1,38 @@
-#!/usr/bin/env python3
-"""CLI entry point for PDF extraction and chunking into a JSON text file."""
+from fastapi import FastAPI, Request, status
+from fastapi.responses import JSONResponse
 
-import argparse
-import os
-import sys
+from src.config.settings import settings
+from src.core.exceptions import AppError
+from src.core.logging import logger, setup_logging
+from src.routers.api_router import api_router
 
-from src.chunker import chunk_to_json
-from src.pdf_text_extractor import extract_pdf_text
+INTERNAL_ERROR = {"detail": "Internal server error"}
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Extract PDF text and write structured JSON chunks into a .txt file."
+def create_app() -> FastAPI:
+    setup_logging()
+
+    app = FastAPI(
+        title=settings.app_name,
+        version="1.0.0",
+        description="MVC-oriented Session API with MySQL and SQLAlchemy",
     )
-    parser.add_argument("pdf_path", help="Path to the input PDF file")
-    parser.add_argument(
-        "-o",
-        "--output",
-        help="Path to the output .txt file (default: <pdf_filename>_chunks.txt)",
-    )
-    parser.add_argument(
-        "--max-chars",
-        type=int,
-        default=2500,
-        help="Maximum characters per chunk (default: 2500)",
-    )
-    parser.add_argument(
-        "--overlap-chars",
-        type=int,
-        default=300,
-        help="Character overlap when splitting long sections (default: 300)",
-    )
-    args = parser.parse_args()
+    app.include_router(api_router)
 
-    if args.output:
-        output_path = args.output
-    else:
-        base, _ = os.path.splitext(args.pdf_path)
-        output_path = f"{base}_chunks.txt"
-
-    try:
-        print(f"Extracting text from {args.pdf_path}...")
-        extracted_text = extract_pdf_text(args.pdf_path)
-
-        print("Chunking extracted text...")
-        chunks_json = chunk_to_json(
-            text=extracted_text,
-            source_file=args.pdf_path,
-            max_chars=args.max_chars,
-            overlap_chars=args.overlap_chars,
-            indent=4,
+    @app.exception_handler(AppError)
+    async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, content=INTERNAL_ERROR
         )
 
-        output_dir = os.path.dirname(os.path.abspath(output_path))
-        if output_dir:
-            os.makedirs(output_dir, exist_ok=True)
+    @app.exception_handler(Exception)
+    async def unhandled_error_handler(request: Request, exc: Exception) -> JSONResponse:
+        logger.exception("Unhandled server error", exc_info=exc)
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, content=INTERNAL_ERROR
+        )
 
-        with open(output_path, "w", encoding="utf-8") as f:
-            f.write(chunks_json)
-
-        print(f"Successfully wrote JSON chunks to {output_path}")
-    except Exception as e:
-        print(f"Error: {e}", file=sys.stderr)
-        sys.exit(1)
+    return app
 
 
-if __name__ == "__main__":
-    main()
+app = create_app()

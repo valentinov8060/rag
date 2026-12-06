@@ -12,7 +12,7 @@ def chunk_to_json(
     overlap_chars: int = 300,
     indent: int | None = 2,
 ) -> str:
-    """Parse page-marked text, split into chunks with metadata, and return a JSON string."""
+    """Split page-marked text into chunks with metadata; return a JSON string."""
     page_marker_re = re.compile(r"^\[HALAMAN\s+(\d+)\]\s*$")
     section_re = re.compile(
         r"^(BAB\s+[IVXLCDM\d]+|BAGIAN\s+(?:KESATU|KEDUA|KETIGA|KEEMPAT|KELIMA|KEENAM|KETUJUH|KEDELAPAN|KESEMBILAN|KESEPULUH|[IVXLCDM\d]+)|Pasal\s+\d+|Menimbang|Mengingat|Memutuskan)\b.*$",
@@ -122,7 +122,9 @@ def chunk_to_json(
                 parts = [pieces[0]]
                 for i in range(1, len(pieces)):
                     prev_tail = pieces[i - 1][-overlap_chars:].strip()
-                    combined = f"{prev_tail}\n{pieces[i]}".strip() if prev_tail else pieces[i]
+                    combined = (
+                        f"{prev_tail}\n{pieces[i]}".strip() if prev_tail else pieces[i]
+                    )
                     if len(combined) > max_chars + overlap_chars:
                         combined = pieces[i]
                     parts.append(combined)
