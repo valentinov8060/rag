@@ -1,7 +1,8 @@
-import os
-import pytest
 from unittest.mock import MagicMock, patch
-from ingest import normalize_text, extract_pdf_text
+
+import pytest
+
+from src.services.pdf_text_extractor import extract_pdf_text, normalize_text
 
 
 def test_normalize_text_basic():
@@ -29,14 +30,14 @@ def test_extract_pdf_file_not_found():
 def test_extract_pdf_text_success(mock_pdf_open, mock_exists):
     mock_page1 = MagicMock()
     mock_page1.extract_text.return_value = "Page 1   text."
-    
+
     mock_page2 = MagicMock()
     mock_page2.extract_text.return_value = "Page 2 text."
-    
+
     mock_pdf = MagicMock()
     mock_pdf.pages = [mock_page1, mock_page2]
     mock_pdf_open.return_value.__enter__.return_value = mock_pdf
-    
+
     result = extract_pdf_text("dummy.pdf")
     assert "Page 1 text." in result
     assert "Page 2 text." in result
@@ -48,13 +49,13 @@ def test_extract_pdf_text_success(mock_pdf_open, mock_exists):
 def test_extract_pdf_text_page_error(mock_pdf_open, mock_exists):
     mock_page1 = MagicMock()
     mock_page1.extract_text.side_effect = Exception("Extraction failed")
-    
+
     mock_page2 = MagicMock()
     mock_page2.extract_text.return_value = "Valid page text."
-    
+
     mock_pdf = MagicMock()
     mock_pdf.pages = [mock_page1, mock_page2]
     mock_pdf_open.return_value.__enter__.return_value = mock_pdf
-    
+
     result = extract_pdf_text("dummy.pdf")
     assert "Valid page text." in result

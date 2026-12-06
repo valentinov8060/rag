@@ -56,7 +56,8 @@ def extract_pdf_text(pdf_path: str) -> str:
                     raw_text = page.extract_text() or ""
                     if len(raw_text.strip()) < 20:
                         print(
-                            f"Warning: Page {page_num} has little or no extracted text (possible scanned image).",
+                            f"Warning: Page {page_num} has little or no extracted text "
+                            "(possible scanned image).",
                             file=sys.stderr,
                         )
                     pages_text.append(f"[HALAMAN {page_num}]\n{raw_text}")

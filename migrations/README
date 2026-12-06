@@ -1,0 +1,4 @@
+import os
+from alembic import command, config
+
+# We can generate migrations programmatically or via alembic CLI.
