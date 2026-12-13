@@ -2,6 +2,7 @@ from logging.config import fileConfig
 
 from alembic import context
 
+import src.models  # noqa: F401  (register all tables)
 from src.config.settings import settings
 from src.models.session import SessionModel
 

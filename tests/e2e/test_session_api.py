@@ -103,3 +103,21 @@ def test_openapi_documents_sessions_endpoints(client):
     assert "post" in paths["/api/v1/sessions"]
     assert "get" in paths["/api/v1/sessions/{session_id}"]
     assert "/api/v1/session" not in paths
+
+
+def test_status_counts_reflect_database(client, db):
+    from tests.integration.test_document_chunk_models import (
+        make_chunk,
+        make_document,
+    )
+
+    sid = client.post("/api/v1/sessions").json()["session_id"]
+    record = db.scalar(select(SessionModel).where(SessionModel.session_id == sid))
+    doc = make_document(record)
+    db.add(doc)
+    db.commit()
+    db.add_all([make_chunk(record, doc, i) for i in range(3)])
+    db.commit()
+    data = client.get(f"/api/v1/sessions/{sid}").json()
+    assert data["document_count"] == 1
+    assert data["chunk_count"] == 3

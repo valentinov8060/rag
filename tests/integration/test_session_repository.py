@@ -59,7 +59,7 @@ def test_schema_has_expected_indexes():
 def test_migration_is_at_head():
     with engine.connect() as conn:
         version = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
-    assert version == "001_sessions"
+    assert version == "002_documents_chunks"
 
 
 def test_lookup_by_public_session_id(db):

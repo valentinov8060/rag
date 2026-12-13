@@ -1,7 +1,7 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -11,6 +11,8 @@ from src.core.exceptions import (
     SessionNotFoundError,
 )
 from src.core.logging import logger
+from src.models.chunk import ChunkModel
+from src.models.document import DocumentModel
 from src.models.session import SessionModel
 
 SESSION_LIFETIME = timedelta(minutes=30)
@@ -50,6 +52,22 @@ class SessionService:
             raise SessionNotFoundError()
         if record.expires_at <= datetime.now(UTC):
             raise SessionExpiredError()
-        # document_count / chunk_count are 0 for now: they will be counted from
-        # the `documents` and `chunks` tables (next issue) for this session.
         return record
+
+    @staticmethod
+    def count_documents(db: Session, session: SessionModel) -> int:
+        """Number of documents attached to the session."""
+        return db.scalar(
+            select(func.count())
+            .select_from(DocumentModel)
+            .where(DocumentModel.session_id == session.id)
+        )
+
+    @staticmethod
+    def count_chunks(db: Session, session: SessionModel) -> int:
+        """Number of chunks belonging to the session."""
+        return db.scalar(
+            select(func.count())
+            .select_from(ChunkModel)
+            .where(ChunkModel.session_id == session.id)
+        )

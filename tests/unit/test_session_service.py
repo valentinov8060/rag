@@ -53,6 +53,13 @@ def _db_returning(record):
     return db
 
 
+@pytest.fixture(autouse=True)
+def _zero_counts(monkeypatch):
+    # Counts need a real database; unit tests only exercise expiry maths.
+    monkeypatch.setattr(SessionService, "count_documents", lambda db, s: 0)
+    monkeypatch.setattr(SessionService, "count_chunks", lambda db, s: 0)
+
+
 def _record(expires_in: timedelta):
     now = datetime.now(UTC)
     return SessionModel(

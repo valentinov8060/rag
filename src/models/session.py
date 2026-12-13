@@ -1,11 +1,16 @@
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import CHAR, BigInteger, DateTime, Dialect
 from sqlalchemy.dialects import mysql
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.types import TypeDecorator
 
 from src.database.base import Base
+
+if TYPE_CHECKING:
+    from src.models.chunk import ChunkModel
+    from src.models.document import DocumentModel
 
 
 class UTCDateTime(TypeDecorator):
@@ -42,4 +47,12 @@ class SessionModel(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, nullable=False)
     expires_at: Mapped[datetime] = mapped_column(
         UTCDateTime, nullable=False, index=True
+    )
+
+    # passive_deletes: MySQL's ON DELETE CASCADE removes children, not SQLAlchemy.
+    document: Mapped["DocumentModel | None"] = relationship(
+        back_populates="session", passive_deletes=True, uselist=False
+    )
+    chunks: Mapped[list["ChunkModel"]] = relationship(
+        back_populates="session", passive_deletes=True
     )
