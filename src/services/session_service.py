@@ -1,10 +1,15 @@
 import uuid
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from src.core.exceptions import SessionCreationError
+from src.core.exceptions import (
+    SessionCreationError,
+    SessionExpiredError,
+    SessionNotFoundError,
+)
 from src.core.logging import logger
 from src.models.session import SessionModel
 
@@ -33,4 +38,18 @@ class SessionService:
             raise SessionCreationError("Could not create session") from exc
 
         logger.info("Created session %s", record.session_id)
+        return record
+
+    @staticmethod
+    def get_valid_session(db: Session, session_id: str) -> SessionModel:
+        """Return the session by public UUID, or raise if unknown or expired."""
+        record = db.scalar(
+            select(SessionModel).where(SessionModel.session_id == session_id)
+        )
+        if record is None:
+            raise SessionNotFoundError()
+        if record.expires_at <= datetime.now(UTC):
+            raise SessionExpiredError()
+        # document_count / chunk_count are 0 for now: they will be counted from
+        # the `documents` and `chunks` tables (next issue) for this session.
         return record

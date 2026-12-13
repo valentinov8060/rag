@@ -60,3 +60,15 @@ def test_migration_is_at_head():
     with engine.connect() as conn:
         version = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
     assert version == "001_sessions"
+
+
+def test_lookup_by_public_session_id(db):
+    created = SessionService.create_session(db)
+    db.expire_all()
+    assert SessionService.get_valid_session(db, created.session_id).id == created.id
+
+
+def test_lookup_unknown_session_id_returns_nothing(db):
+    SessionService.create_session(db)
+    found = db.scalar(select(SessionModel).where(SessionModel.session_id == "nope"))
+    assert found is None

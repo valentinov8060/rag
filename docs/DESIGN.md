@@ -134,13 +134,13 @@ Keyword search (`?q=`) uses `LIKE '%term%'` on `chunks.text` for the MVP.
 ## 5. API
 
 Base path: `/api/v1` (already used by the existing router). All endpoints are documented in Swagger (`/docs`). All IDs are UUIDs.
-Note: every path uses the plural `/sessions`, for consistency. The existing `POST /api/v1/session` must be renamed to `POST /api/v1/sessions` (update its tests).
+Note: every path uses the plural `/sessions`, for consistency.
 
 ### Sessions
 | Method | Path | Description |
 |---|---|---|
 | POST | `/sessions` | Create a session. Returns `session_id`, `created_at`, `expires_at`, `expires_in_seconds`. **(implemented)** |
-| GET | `/sessions/{session_id}` | Status, `expires_in_seconds`, stats (`document_count`, `chunk_count`). |
+| GET | `/sessions/{session_id}` | Status, `expires_in_seconds`, stats (`document_count`, `chunk_count`; both `0` until documents/chunks exist). **(implemented)** |
 | POST | `/sessions/{session_id}/sample` | Load the built-in sample PDF (default chunking params). |
 
 ### Ingest

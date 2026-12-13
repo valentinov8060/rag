@@ -66,10 +66,10 @@ The server listens on <http://127.0.0.1:8000>. Docs: Swagger UI `/docs`, ReDoc `
 ### 6. Try it
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/v1/session
+curl -X POST http://127.0.0.1:8000/api/v1/sessions
 ```
 
-`POST /api/v1/session` creates a session that expires 30 minutes after creation and returns `session_id`, `created_at`, `expires_at` (UTC) and `expires_in_seconds` (remaining lifetime).
+`POST /api/v1/sessions` creates a session that expires 30 minutes after creation and returns `session_id`, `created_at`, `expires_at` (UTC) and `expires_in_seconds` (remaining lifetime).
 
 ## Tests and lint
 
